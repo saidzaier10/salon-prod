@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  # En production, on n'expose pas directement la DB/API/frontend.
+  db:
+    ports: []
+
+  api:
+    ports: []
+    environment:
+      # En prod, forcer une URL front publique explicite (sans fallback local).
+      FRONTEND_URL: ${FRONTEND_URL}
+      TRUST_PROXY: "true"
+
+  frontend:
+    ports: []
+
+  # Point d'entrée public unique
+  edge:
+    image: nginx:1.25-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+      - frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro

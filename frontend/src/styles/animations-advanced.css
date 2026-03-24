@@ -1,0 +1,233 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   ANIMATIONS AVANCÉES - Parallax, Scroll, Premium Effects
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Entrance Animations
+   ───────────────────────────────────────────────────────────────────────────── */
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Hover & Interactive Animations
+   ───────────────────────────────────────────────────────────────────────────── */
+
+@keyframes iconRotate {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.1);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes goldGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(212, 175, 55, 0.7);
+  }
+}
+
+@keyframes textGlow {
+  0%,
+  100% {
+    text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+  }
+  50% {
+    text-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+  }
+}
+
+@keyframes shadowLift {
+  0% {
+    box-shadow: 0 8px 24px rgba(15, 15, 15, 0.15);
+  }
+  50% {
+    box-shadow: 0 20px 50px rgba(212, 175, 55, 0.25);
+  }
+  100% {
+    box-shadow: 0 8px 24px rgba(15, 15, 15, 0.15);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Continuous Animations
+   ───────────────────────────────────────────────────────────────────────────── */
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-15px);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    background-position: -1000px 0;
+  }
+  50% {
+    background-position: 1000px 0;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Utility Classes for Easy Use
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 0.8s ease-out forwards;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.8s ease-out forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.8s ease-out forwards;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-icon-rotate {
+  animation: iconRotate 0.8s ease-out forwards;
+}
+
+.animate-gold-glow {
+  animation: goldGlow 2s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Staggered Entrance (for lists of items)
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.stagger-1 {
+  animation: fadeInUp 0.8s ease-out 0s both;
+}
+
+.stagger-2 {
+  animation: fadeInUp 0.8s ease-out 0.1s both;
+}
+
+.stagger-3 {
+  animation: fadeInUp 0.8s ease-out 0.2s both;
+}
+
+.stagger-4 {
+  animation: fadeInUp 0.8s ease-out 0.3s both;
+}
+
+.stagger-5 {
+  animation: fadeInUp 0.8s ease-out 0.4s both;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Accessibility: Respect prefers-reduced-motion
+   ───────────────────────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Performance Optimization
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Use transform and opacity for smooth 60fps animations */
+.animate-transform {
+  will-change: transform;
+}
+
+.animate-opacity {
+  will-change: opacity;
+}
+
+/* GPU acceleration hint */
+.hardware-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}

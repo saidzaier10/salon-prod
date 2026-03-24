@@ -1,0 +1,80 @@
+version: "3.9"
+
+services:
+
+  # ── Redis (rate limiting distribué) ─────────────────────
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+
+  # ── PostgreSQL ──────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       latelier
+      POSTGRES_USER:     latelier_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U latelier_user -d latelier"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── API Node.js ─────────────────────────────────────────
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      NODE_ENV:              production
+      PORT:                  3001
+      DATABASE_URL:          postgresql://latelier_user:${DB_PASSWORD:-changeme}@db:5432/latelier
+      REDIS_URL:             ${REDIS_URL:-redis://redis:6379}
+      JWT_SECRET:            ${JWT_SECRET}
+      JWT_EXPIRES_IN:        8h
+      FRONTEND_URL:          ${FRONTEND_URL:-http://localhost:5173}
+      TRUST_PROXY:           ${TRUST_PROXY:-false}
+      CANCEL_DEADLINE_HOURS: 2
+      ENABLE_REMINDER_CRON:  ${ENABLE_REMINDER_CRON:-true}
+      BOOKINGS_PAGE_SIZE_DEFAULT: ${BOOKINGS_PAGE_SIZE_DEFAULT:-50}
+      BOOKINGS_PAGE_SIZE_MAX: ${BOOKINGS_PAGE_SIZE_MAX:-200}
+      MAX_PIN_ATTEMPTS:      3
+      TWILIO_ACCOUNT_SID:    ${TWILIO_ACCOUNT_SID}
+      TWILIO_AUTH_TOKEN:     ${TWILIO_AUTH_TOKEN}
+      TWILIO_FROM:           ${TWILIO_FROM}
+      SENDGRID_API_KEY:      ${SENDGRID_API_KEY}
+      MAIL_FROM:             ${MAIL_FROM}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── Frontend React (Vite build statique servi par nginx) ─
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+
+volumes:
+  pgdata:
+  redisdata:
